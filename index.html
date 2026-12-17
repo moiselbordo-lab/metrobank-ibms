@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metrobank IBMS — Integrated Branch Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --mb-navy: #002D72;
+      --mb-blue: #005FAA;
+      --mb-sky: #0077CC;
+      --mb-gold: #F59E0B;
+      --mb-bg: #F4F6F9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--mb-bg);
+      color: #1E293B;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .mb-gradient {
+      background: linear-gradient(135deg, #001F52 0%, #002D72 45%, #005FAA 100%);
+    }
+    .mb-gold-accent {
+      background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    /* Modal backdrop */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+    /* Print styling for Official Receipt */
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+      #receiptPrintArea {
+        position: fixed !important;
+        left: 0; top: 0; width: 100%;
+        background: white !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+    /* Smooth transitions */
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="min-h-screen w-full mb-gradient flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Branding Panel -->
+      <div class="lg:col-span-6 mb-gradient text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-amber-400/10 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <!-- Custom Geometric SVG Metrobank-Inspired Emblem -->
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-lg">
+              <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="4" width="56" height="56" rx="12" fill="#002D72"/>
+                <path d="M14 46V20L24 34L32 22L40 34L50 20V46H43V32L32 45L21 32V46H14Z" fill="#FFFFFF"/>
+                <rect x="14" y="49" width="36" height="4" rx="2" fill="#F59E0B"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-2xl font-extrabold tracking-tight leading-none">METROBANK</div>
+              <div class="text-[11px] uppercase tracking-[0.2em] text-amber-300 font-semibold mt-1">You're in Good Hands</div>
+            </div>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-bold leading-snug mb-3">
+            Integrated Branch Management System
+          </h1>
+          <p class="text-blue-100 text-sm leading-relaxed mb-6">
+            Metropolitan Bank &amp; Trust Company — <strong>Branch #0142 (Makati Avenue)</strong>. Unified enterprise operations portal connecting Inventory, Teller POS, Supply Chain, HRMS, Quality &amp; BSP Compliance, CRM, and Financial Management.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+              <div class="text-amber-300 font-semibold">7 Integrated Modules</div>
+              <div class="text-blue-100 mt-0.5">Real-time branch sync</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+              <div class="text-amber-300 font-semibold">BSP Compliant</div>
+              <div class="text-blue-100 mt-0.5">AMLA &amp; Audit Ready</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-8 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-blue-200">
+          <span>Midterm Project Demonstration</span>
+          <span>PH-IBMS v2.6</span>
+        </div>
+      </div>
+
+      <!-- Right Login Form Panel -->
+      <div class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-bold text-[#002D72]">Authorized Staff Sign In</h2>
+          <p class="text-sm text-slate-500 mt-1">Enter your branch credentials to access the IBMS console.</p>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginUsername" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
+            <input
+              id="loginUsername"
+              type="text"
+              value="admin"
+              required
+              autocomplete="username"
+              placeholder="e.g., admin"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#005FAA] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+            />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+            <input
+              id="loginPassword"
+              type="password"
+              value="metrobank2026"
+              required
+              autocomplete="current-password"
+              placeholder="Enter password"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#005FAA] focus:ring-2 focus:ring-blue-100 outline-none text-sm transition"
+            />
+          </div>
+
+          <div id="loginError" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3.5 py-2.5">
+            Invalid username or password. Please use one of the demo credentials below.
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white font-semibold text-sm shadow-md hover:shadow-lg transition cursor-pointer"
+          >
+            Sign In to Branch Portal
+          </button>
+        </form>
+
+        <!-- Demo Credentials Box -->
+        <div class="mt-6 rounded-xl bg-slate-50 border border-slate-200 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#002D72]">Demo Login Credentials</span>
+            <span class="text-[11px] font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">For Evaluator</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+              <div>
+                <div class="font-semibold text-slate-800">Admin / Branch Manager</div>
+                <div class="text-slate-500">User: <code class="font-mono font-bold text-[#002D72]">admin</code> &nbsp;|&nbsp; Pass: <code class="font-mono font-bold text-[#002D72]">metrobank2026</code></div>
+              </div>
+              <button type="button" onclick="fillDemoLogin('admin','metrobank2026')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#005FAA] font-semibold cursor-pointer">Use</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-slate-200">
+              <div>
+                <div class="font-semibold text-slate-800">Teller / Operations</div>
+                <div class="text-slate-500">User: <code class="font-mono font-bold text-[#002D72]">teller</code> &nbsp;|&nbsp; Pass: <code class="font-mono font-bold text-[#002D72]">teller123</code></div>
+              </div>
+              <button type="button" onclick="fillDemoLogin('teller','teller123')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#005FAA] font-semibold cursor-pointer">Use</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#002D72] text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <!-- Brand Header -->
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="56" height="56" rx="12" fill="#002D72"/>
+              <path d="M14 46V20L24 34L32 22L40 34L50 20V46H43V32L32 45L21 32V46H14Z" fill="#FFFFFF"/>
+              <rect x="14" y="49" width="36" height="4" rx="2" fill="#F59E0B"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-extrabold tracking-tight text-sm">METROBANK</div>
+            <div class="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">Branch #0142 IBMS</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-blue-100 cursor-pointer" aria-label="Close sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-blue-300">Overview</div>
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Executive Dashboard</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-blue-300">Core Modules (7)</div>
+        <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          <span>1. Inventory</span>
+        </button>
+        <button data-tab="pos" onclick="switchTab('pos')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>2. POS / Teller</span>
+        </button>
+        <button data-tab="supply" onclick="switchTab('supply')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          <span>3. Supply Chain</span>
+        </button>
+        <button data-tab="hrms" onclick="switchTab('hrms')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>4. HRMS</span>
+        </button>
+        <button data-tab="quality" onclick="switchTab('quality')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>5. Quality &amp; BSP</span>
+        </button>
+        <button data-tab="crm" onclick="switchTab('crm')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span>6. CRM</span>
+        </button>
+        <button data-tab="financial" onclick="switchTab('financial')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>7. Financial Mgmt</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-white/10 space-y-2">
+        <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-blue-100 text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset Demo Data
+        </button>
+        <div class="text-[10px] text-center text-blue-300">
+          Metropolitan Bank &amp; Trust Co.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer" aria-label="Open menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-[#002D72] truncate">Executive Dashboard</h1>
+            <p class="text-[11px] text-slate-500 hidden sm:block truncate">Metropolitan Bank &amp; Trust Company — Branch #0142 (Makati Avenue) &nbsp;•&nbsp; You're in Good Hands</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+          <!-- Branch Status -->
+          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Branch Open
+          </div>
+          <!-- Live PST Clock -->
+          <div class="hidden sm:block text-right">
+            <div id="liveClock" class="text-xs font-bold text-slate-800 tabular-nums">--:--:--</div>
+            <div id="liveDate" class="text-[10px] text-slate-500">PST (GMT+8)</div>
+          </div>
+          <!-- User Badge -->
+          <div class="flex items-center gap-2 pl-2 sm:pl-3 border-l border-slate-200">
+            <div id="userAvatar" class="w-8 h-8 rounded-full bg-[#002D72] text-white text-xs font-bold flex items-center justify-center">BM</div>
+            <div class="hidden md:block leading-tight">
+              <div id="userName" class="text-xs font-bold text-slate-800">Maria Santos</div>
+              <div id="userRole" class="text-[10px] text-slate-500">Branch Manager</div>
+            </div>
+            <button onclick="logout()" class="ml-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Tab View Container -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+
+        <!-- ==================== TAB: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-section fade-in space-y-6">
+          <!-- Welcome Banner -->
+          <div class="mb-gradient rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">Live Branch Operations</div>
+              <h2 class="text-xl sm:text-2xl font-bold">Welcome back, <span id="dashWelcomeName">Branch Manager</span></h2>
+              <p class="text-blue-100 text-xs sm:text-sm mt-1">Real-time integrated snapshot across all 7 Metrobank Branch #0142 systems.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchTab('pos')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#002D72] font-bold text-xs shadow transition cursor-pointer">
+                + New Teller Transaction
+              </button>
+              <button onclick="switchTab('crm')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition cursor-pointer">
+                View Open Tickets
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div id="dashboardKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-[#002D72]">Daily Transaction Volume</h3>
+                  <p class="text-xs text-slate-500">Mon–Sun Teller &amp; Digital Channel (in ₱ Millions)</p>
+                </div>
+                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">This Week</span>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="txVolumeChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-[#002D72]">Revenue vs. Operating Expenses</h3>
+                  <p class="text-xs text-slate-500">Branch #0142 Monthly Financial Summary (₱)</p>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">FY 2026</span>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="revExpChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Module Access Grid -->
+          <div>
+            <h3 class="text-sm font-bold text-[#002D72] mb-3">Quick Access — 7 Integrated Branch Modules</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <button onclick="switchTab('inventory')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 01</div>
+                <div class="font-bold text-slate-800 text-sm">Inventory Management</div>
+                <div class="text-xs text-slate-500 mt-1">Vault cash, ATM cassettes, EMV cards &amp; slips</div>
+              </button>
+              <button onclick="switchTab('pos')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 02</div>
+                <div class="font-bold text-slate-800 text-sm">POS / Teller Terminal</div>
+                <div class="text-xs text-slate-500 mt-1">Deposits, bills payment, FX &amp; Official Receipts</div>
+              </button>
+              <button onclick="switchTab('supply')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 03</div>
+                <div class="font-bold text-slate-800 text-sm">Supply Chain &amp; CIT</div>
+                <div class="text-xs text-slate-500 mt-1">Armored car schedules &amp; vendor PO workflow</div>
+              </button>
+              <button onclick="switchTab('hrms')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 04</div>
+                <div class="font-bold text-slate-800 text-sm">HRMS &amp; Payroll</div>
+                <div class="text-xs text-slate-500 mt-1">Attendance, shifts, payroll &amp; AMLA training</div>
+              </button>
+              <button onclick="switchTab('quality')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 05</div>
+                <div class="font-bold text-slate-800 text-sm">Quality &amp; BSP Compliance</div>
+                <div class="text-xs text-slate-500 mt-1">Sanitation checklist &amp; live audit scoring</div>
+              </button>
+              <button onclick="switchTab('crm')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 06</div>
+                <div class="font-bold text-slate-800 text-sm">Customer Relationship (CRM)</div>
+                <div class="text-xs text-slate-500 mt-1">Client disputes, card reports &amp; feedback</div>
+              </button>
+              <button onclick="switchTab('financial')" class="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-[#005FAA] hover:shadow-md transition cursor-pointer sm:col-span-2">
+                <div class="text-xs font-bold text-[#005FAA] mb-1">MODULE 07</div>
+                <div class="font-bold text-slate-800 text-sm">Financial Management &amp; Branch P&amp;L</div>
+                <div class="text-xs text-slate-500 mt-1">Synced directly with Teller POS revenue, operating expenses &amp; net profitability</div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1: INVENTORY ==================== -->
+        <section id="tab-inventory" class="tab-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-[#002D72]">1. Inventory Management System</h2>
+              <p class="text-xs text-slate-500">Branch vault cash reserves, ATM cassettes, EMV card stock, forms &amp; sanitation supplies.</p>
+            </div>
+            <button onclick="openModal('modalAddInventory')" class="px-4 py-2 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto">
+              + Add Stock Item
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row gap-3">
+            <input id="invSearch" oninput="renderInventory()" type="text" placeholder="Search item name or SKU..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#005FAA]" />
+            <select id="invCategoryFilter" onchange="renderInventory()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none bg-white">
+              <option value="All">All Categories</option>
+              <option value="Cash Reserve">Cash Reserve</option>
+              <option value="Cards & Checkbooks">Cards &amp; Checkbooks</option>
+              <option value="Banking Forms">Banking Forms</option>
+              <option value="Sanitation">Sanitation</option>
+            </select>
+            <select id="invStatusFilter" onchange="renderInventory()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none bg-white">
+              <option value="All">All Statuses</option>
+              <option value="In Stock">In Stock</option>
+              <option value="Low Stock">Low Stock</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">SKU</th>
+                    <th class="px-4 py-3">Item Name</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3 text-right">Quantity</th>
+                    <th class="px-4 py-3 text-right">Reorder Level</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: POS / TELLER ==================== -->
+        <section id="tab-pos" class="tab-section hidden fade-in space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-[#002D72]">2. Point-of-Sale (POS) / Teller Transaction System</h2>
+            <p class="text-xs text-slate-500">Process real-time banking transactions, compute service fees automatically, sync revenue &amp; print Official Receipts.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Transaction Terminal Form -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h3 class="text-sm font-bold text-[#002D72] mb-4 pb-2 border-b border-slate-100">Teller Transaction Terminal</h3>
+              <form id="posForm" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Transaction Type</label>
+                  <select id="posType" onchange="updatePosFee()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none bg-white focus:border-[#005FAA]">
+                    <option value="Cash Deposit">Cash Deposit (Fee: ₱0.00)</option>
+                    <option value="Cash Withdrawal">Cash Withdrawal (Fee: ₱0.00)</option>
+                    <option value="Bills Payment">Bills Payment — Meralco/PLDT/Globe (Fee: ₱15.00)</option>
+                    <option value="InstaPay Transfer">InstaPay Fund Transfer (Fee: ₱25.00)</option>
+                    <option value="PESONet Transfer">PESONet Fund Transfer (Fee: ₱50.00)</option>
+                    <option value="Foreign Exchange (USD/PHP)">Foreign Exchange USD/PHP (Fee: ₱100.00)</option>
+                    <option value="Manager's Check">Manager's Check Issuance (Fee: ₱75.00)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Account Number / Reference</label>
+                  <input id="posAccountNo" type="text" required placeholder="e.g., 0142-3098-4412" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#005FAA]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Client / Account Name</label>
+                  <input id="posClientName" type="text" required placeholder="e.g., Juan Dela Cruz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#005FAA]" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (PHP)</label>
+                    <input id="posAmount" type="number" min="1" step="0.01" required oninput="updatePosFee()" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#005FAA]" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Service Fee</label>
+                    <input id="posFeeDisplay" type="text" readonly value="₱0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-[#002D72]" />
+                  </div>
+                </div>
+                <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-blue-900">Total Payable / Posted</span>
+                  <span id="posTotalDisplay" class="text-base font-extrabold text-[#002D72]">₱0.00</span>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white font-semibold text-sm shadow transition cursor-pointer">
+                  Process Transaction &amp; Issue Receipt
+                </button>
+              </form>
+            </div>
+
+            <!-- Live Transaction Ledger -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-[#002D72]">Live Transaction Ledger</h3>
+                <span id="posTxCount" class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">0 txns</span>
+              </div>
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-sm text-left">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3">OR #</th>
+                      <th class="px-4 py-3">Client / Type</th>
+                      <th class="px-4 py-3 text-right">Amount</th>
+                      <th class="px-4 py-3 text-right">Fee</th>
+                      <th class="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="posLedgerBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: SUPPLY CHAIN ==================== -->
+        <section id="tab-supply" class="tab-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-[#002D72]">3. Supply Chain Management System</h2>
+              <p class="text-xs text-slate-500">Cash-in-Transit (CIT) armored car schedules, EMV card vendors, ATM parts &amp; inter-branch transfers.</p>
+            </div>
+            <button onclick="openModal('modalAddPO')" class="px-4 py-2 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto">
+              + New Purchase Order
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">PO #</th>
+                    <th class="px-4 py-3">Supplier / Partner</th>
+                    <th class="px-4 py-3">Item / Logistics Description</th>
+                    <th class="px-4 py-3 text-right">Cost (PHP)</th>
+                    <th class="px-4 py-3">ETA / Date</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Workflow</th>
+                  </tr>
+                </thead>
+                <tbody id="supplyTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: HRMS ==================== -->
+        <section id="tab-hrms" class="tab-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-[#002D72]">4. Human Resource Management System (HRMS)</h2>
+              <p class="text-xs text-slate-500">Branch personnel directory, attendance clock-in/out, shift schedules, payroll &amp; mandatory BSP trainings.</p>
+            </div>
+            <button onclick="openModal('modalAddEmployee')" class="px-4 py-2 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto">
+              + Add Employee
+            </button>
+          </div>
+
+          <!-- HRMS Sub-Tabs -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchHrmsTab('directory')" data-hrms="directory" class="hrms-tab px-4 py-2 rounded-xl text-xs font-semibold bg-[#002D72] text-white cursor-pointer">Directory &amp; Attendance</button>
+            <button onclick="switchHrmsTab('shifts')" data-hrms="shifts" class="hrms-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Shift Schedules</button>
+            <button onclick="switchHrmsTab('payroll')" data-hrms="payroll" class="hrms-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Payroll Summary</button>
+            <button onclick="switchHrmsTab('training')" data-hrms="training" class="hrms-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">Training Records</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto" id="hrmsContent"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: QUALITY & BSP ==================== -->
+        <section id="tab-quality" class="tab-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-[#002D72]">5. Quality Management &amp; BSP Compliance</h2>
+              <p class="text-xs text-slate-500">Service quality standards, BSP regulatory readiness, AMLA audits, branch sanitation &amp; safety checks.</p>
+            </div>
+            <button onclick="openModal('modalAddAudit')" class="px-4 py-2 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto">
+              + Record Inspection
+            </button>
+          </div>
+
+          <!-- Compliance Score Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#002D72]">Live Daily Compliance &amp; Sanitation Score</h3>
+                <p class="text-xs text-slate-500">Automatically recalculated as staff verify daily checklist items.</p>
+              </div>
+              <div id="complianceScoreText" class="text-2xl font-extrabold text-[#002D72]">100%</div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="complianceScoreBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Daily Checklist -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h3 class="text-sm font-bold text-[#002D72] mb-3">Daily Branch Quality &amp; Safety Checklist</h3>
+              <div id="qualityChecklist" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Audit Log Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-200">
+                <h3 class="text-sm font-bold text-[#002D72]">Inspection &amp; Audit Log</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3">Date</th>
+                      <th class="px-4 py-3">Area / Inspector</th>
+                      <th class="px-4 py-3">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditLogBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: CRM ==================== -->
+        <section id="tab-crm" class="tab-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-[#002D72]">6. Customer Relationship Management (CRM)</h2>
+              <p class="text-xs text-slate-500">Client feedback, account inquiries, card disputes, lost card reports &amp; service concerns.</p>
+            </div>
+            <button onclick="openModal('modalAddTicket')" class="px-4 py-2 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto">
+              + New Ticket
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row gap-3">
+            <input id="crmSearch" oninput="renderCrm()" type="text" placeholder="Search client, ticket ID, or issue..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#005FAA]" />
+            <select id="crmStatusFilter" onchange="renderCrm()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none bg-white">
+              <option value="All">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Ticket ID</th>
+                    <th class="px-4 py-3">Client / Subject</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Priority</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="crmTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: FINANCIAL ==================== -->
+        <section id="tab-financial" class="tab-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-[#002D72]">7. Financial Management System (Branch P&amp;L)</h2>
+              <p class="text-xs text-slate-500">Branch revenue streams, operating expenses, POS fee sync &amp; net profitability analysis.</p>
+            </div>
+            <button onclick="openModal('modalAddFinance')" class="px-4 py-2 rounded-xl bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto">
+              + Record Income / Expense
+            </button>
+          </div>
+
+          <div id="financialKpis" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm font-bold text-[#002D72]">Branch Financial Ledger</div>
+            <select id="finTypeFilter" onchange="renderFinancial()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none bg-white">
+              <option value="All">All Entries</option>
+              <option value="Income">Income Only</option>
+              <option value="Expense">Expenses Only</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Description</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3 text-right">Amount (PHP)</th>
+                  </tr>
+                </thead>
+                <tbody id="financeTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Inventory Modal -->
+  <div id="modalAddInventory" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#002D72]">Add New Stock Item</h3>
+        <button onclick="closeModal('modalAddInventory')" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddInventory" class="space-y-3">
+        <input id="invNewSku" required placeholder="SKU (e.g., MB-FRM-09)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="invNewName" required placeholder="Item Name" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <select id="invNewCategory" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="Cash Reserve">Cash Reserve</option>
+          <option value="Cards & Checkbooks">Cards &amp; Checkbooks</option>
+          <option value="Banking Forms">Banking Forms</option>
+          <option value="Sanitation">Sanitation</option>
+        </select>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="invNewQty" type="number" min="0" required placeholder="Quantity" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="invNewReorder" type="number" min="1" required placeholder="Reorder Level" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalAddInventory')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Purchase Order Modal -->
+  <div id="modalAddPO" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#002D72]">New Purchase Order / CIT Request</h3>
+        <button onclick="closeModal('modalAddPO')" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddPO" class="space-y-3">
+        <input id="poSupplier" required placeholder="Supplier (e.g., G4S Secure Solutions)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="poItem" required placeholder="Item / Logistics Description" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="poCost" type="number" min="0" required placeholder="Cost (PHP)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="poDate" type="date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalAddPO')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Create PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div id="modalAddEmployee" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#002D72]">Add Branch Employee</h3>
+        <button onclick="closeModal('modalAddEmployee')" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddEmployee" class="space-y-3">
+        <input id="empName" required placeholder="Full Name" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="empRole" required placeholder="Position (e.g., Senior Teller)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="empShift" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="8:00 AM - 5:00 PM">8:00 AM - 5:00 PM</option>
+            <option value="8:30 AM - 5:30 PM">8:30 AM - 5:30 PM</option>
+            <option value="9:00 AM - 6:00 PM">9:00 AM - 6:00 PM</option>
+          </select>
+          <input id="empSalary" type="number" min="10000" required placeholder="Gross Monthly (₱)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalAddEmployee')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Add Personnel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Audit Modal -->
+  <div id="modalAddAudit" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#002D72]">Record Quality Inspection</h3>
+        <button onclick="closeModal('modalAddAudit')" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddAudit" class="space-y-3">
+        <input id="auditArea" required placeholder="Inspection Area (e.g., Vault & ATM Vestibule)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="auditInspector" required placeholder="Inspector Name" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <select id="auditResult" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="Passed">Passed</option>
+          <option value="Needs Attention">Needs Attention</option>
+          <option value="Failed">Failed</option>
+        </select>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalAddAudit')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Log Inspection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add CRM Ticket Modal -->
+  <div id="modalAddTicket" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#002D72]">New CRM Support Ticket</h3>
+        <button onclick="closeModal('modalAddTicket')" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddTicket" class="space-y-3">
+        <input id="crmClient" required placeholder="Client Name" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="crmSubject" required placeholder="Issue / Concern Summary" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="crmCategory" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="Card Dispute">Card Dispute</option>
+            <option value="Account Inquiry">Account Inquiry</option>
+            <option value="Lost Card">Lost Card</option>
+            <option value="Service Feedback">Service Feedback</option>
+          </select>
+          <select id="crmPriority" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalAddTicket')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Create Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Financial Entry Modal -->
+  <div id="modalAddFinance" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-[#002D72]">Record Income / Expense</h3>
+        <button onclick="closeModal('modalAddFinance')" class="text-slate-400 hover:text-slate-600 cursor-pointer">&times;</button>
+      </div>
+      <form id="formAddFinance" class="space-y-3">
+        <select id="finType" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="Income">Income</option>
+          <option value="Expense">Expense</option>
+        </select>
+        <input id="finDesc" required placeholder="Description" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="finCategory" required placeholder="Category (e.g., Interest Income, Utilities)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="finAmount" type="number" min="1" step="0.01" required placeholder="Amount (PHP)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modalAddFinance')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Official Receipt Modal -->
+  <div id="modalReceipt" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div id="receiptPrintArea" class="p-6 text-slate-800">
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-4 mb-4">
+          <div class="text-lg font-extrabold text-[#002D72] tracking-tight">METROBANK</div>
+          <div class="text-[11px] font-semibold text-amber-600 uppercase tracking-widest">You're in Good Hands</div>
+          <div class="text-xs text-slate-500 mt-1">Metropolitan Bank &amp; Trust Company</div>
+          <div class="text-[11px] text-slate-500">Branch #0142 — Makati Avenue, Makati City</div>
+          <div class="mt-2 inline-block px-3 py-0.5 rounded bg-slate-100 text-[11px] font-bold uppercase">Official Transaction Receipt</div>
+        </div>
+        <div id="receiptDetails" class="space-y-2 text-xs"></div>
+        <div class="mt-5 pt-3 border-t-2 border-dashed border-slate-300 text-center text-[10px] text-slate-500">
+          Thank you for banking with Metrobank.<br/>This serves as your official computer-generated confirmation.
+        </div>
+      </div>
+      <div class="no-print bg-slate-50 px-6 py-3 flex justify-end gap-2 border-t border-slate-200">
+        <button onclick="closeModal('modalReceipt')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Close</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#002D72] text-white text-xs font-semibold cursor-pointer">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'metrobank_ibms_v1';
+
+    const FEE_MAP = {
+      'Cash Deposit': 0,
+      'Cash Withdrawal': 0,
+      'Bills Payment': 15,
+      'InstaPay Transfer': 25,
+      'PESONet Transfer': 50,
+      'Foreign Exchange (USD/PHP)': 100,
+      "Manager's Check": 75
+    };
+
+    const DEMO_USERS = {
+      admin: { pass: 'metrobank2026', name: 'Maria Santos', role: 'Branch Manager', initials: 'BM' },
+      teller: { pass: 'teller123', name: 'Carlo Reyes', role: 'Senior Teller', initials: 'CR' }
+    };
+
+    function getDefaultData() {
+      return {
+        inventory: [
+          { id: 1, sku: 'MB-CSH-1K', name: 'Vault Cash Reserve (₱1,000 Bundles)', category: 'Cash Reserve', qty: 185, reorder: 80 },
+          { id: 2, sku: 'MB-CSH-ATM', name: 'ATM Cassette Cash Load (Units)', category: 'Cash Reserve', qty: 42, reorder: 30 },
+          { id: 3, sku: 'MB-CRD-EMV', name: 'Metrobank EMV Debit Card Stock', category: 'Cards & Checkbooks', qty: 24, reorder: 50 },
+          { id: 4, sku: 'MB-CHK-001', name: 'Personal Checkbook Booklets', category: 'Cards & Checkbooks', qty: 64, reorder: 40 },
+          { id: 5, sku: 'MB-FRM-DEP', name: 'Deposit / Withdrawal Slip Pads', category: 'Banking Forms', qty: 110, reorder: 50 },
+          { id: 6, sku: 'MB-FRM-OR', name: 'Official Receipt Thermal Rolls', category: 'Banking Forms', qty: 12, reorder: 25 },
+          { id: 7, sku: 'MB-SAN-01', name: 'Branch Disinfectant & Alcohol (L)', category: 'Sanitation', qty: 18, reorder: 10 }
+        ],
+        transactions: [
+          { orNo: 'OR-2026-0412', type: 'Bills Payment', accountNo: '0142-8891-0021', client: 'Elena Villanueva', amount: 4850, fee: 15, time: '09:14 AM' },
+          { orNo: 'OR-2026-0413', type: 'Cash Deposit', accountNo: '0142-1140-9823', client: 'Marco Bautista', amount: 75000, fee: 0, time: '09:42 AM' },
+          { orNo: 'OR-2026-0414', type: 'InstaPay Transfer', accountNo: '0142-5567-3310', client: 'Sophia Mendoza', amount: 25000, fee: 25, time: '10:05 AM' },
+          { orNo: 'OR-2026-0415', type: "Manager's Check", accountNo: '0142-7721-6654', client: 'Ayala Trading Corp.', amount: 150000, fee: 75, time: '10:31 AM' }
+        ],
+        supplyOrders: [
+          { poNo: 'PO-2026-101', supplier: 'G4S Secure Solutions', item: 'CIT Armored Car Cash Replenishment', cost: 45000, eta: '2026-12-18', status: 'In Transit' },
+          { poNo: 'PO-2026-102', supplier: 'Gemalto / Thales PH', item: '500 pcs EMV Debit Card Blanks', cost: 68500, eta: '2026-12-21', status: 'Approved' },
+          { poNo: 'PO-2026-103', supplier: 'Diebold Nixdorf PH', item: 'ATM Receipt Printer Module', cost: 28000, eta: '2026-12-23', status: 'Pending' },
+          { poNo: 'PO-2026-104', supplier: 'Armored Core Logistics', item: 'Inter-Branch Cash Transfer (BGC)', cost: 18500, eta: '2026-12-16', status: 'Delivered' }
+        ],
+        employees: [
+          { id: 1, name: 'Maria Santos', role: 'Branch Manager', shift: '8:00 AM - 5:00 PM', status: 'Clocked In', salary: 95000, training: 'BSP AMLA 2026 • Certified' },
+          { id: 2, name: 'Paolo Cruz', role: 'Assistant Manager', shift: '8:30 AM - 5:30 PM', status: 'Clocked In', salary: 68000, training: 'Cybersecurity 2026 • Certified' },
+          { id: 3, name: 'Carlo Reyes', role: 'Senior Teller', shift: '8:00 AM - 5:00 PM', status: 'Clocked In', salary: 38000, training: 'BSP AMLA 2026 • Certified' },
+          { id: 4, name: 'Ailene Lim', role: 'Customer Service Officer', shift: '8:30 AM - 5:30 PM', status: 'Clocked In', salary: 42000, training: 'Data Privacy Act • Certified' },
+          { id: 5, name: 'Rafael Tan', role: 'Loans Officer', shift: '9:00 AM - 6:00 PM', status: 'Clocked Out', salary: 52000, training: 'Credit Risk 2026 • Pending' },
+          { id: 6, name: 'Dante Aquino', role: 'Security Guard', shift: '8:00 AM - 5:00 PM', status: 'Clocked In', salary: 24000, training: 'Safety & First Aid • Certified' }
+        ],
+        qualityChecklist: [
+          { id: 1, label: 'Vault dual-control seal verified & logged', done: true },
+          { id: 2, label: 'ATM vestibule skimmer & camera inspection passed', done: true },
+          { id: 3, label: 'Teller booth sanitization & acrylic shields cleaned', done: true },
+          { id: 4, label: 'Fire extinguisher pressure & emergency exit clear', done: true },
+          { id: 5, label: 'Average client queue wait time under 15 minutes', done: true },
+          { id: 6, label: 'AMLA large transaction (>₱500k) CTR review complete', done: false }
+        ],
+        audits: [
+          { date: '2026-12-17', area: 'Vault & Cash Dual Control', inspector: 'Internal Audit Team', result: 'Passed' },
+          { date: '2026-12-15', area: 'Lobby Sanitation & Safety', inspector: 'Maria Santos', result: 'Passed' },
+          { date: '2026-12-12', area: 'ATM Skimmer Inspection', inspector: 'Dante Aquino', result: 'Passed' }
+        ],
+        tickets: [
+          { id: 'TKT-301', client: 'Roberto Garcia', subject: 'Unauthorized POS charge dispute', category: 'Card Dispute', priority: 'High', status: 'Open' },
+          { id: 'TKT-302', client: 'Grace Ong', subject: 'Lost Metrobank Debit Card replacement', category: 'Lost Card', priority: 'High', status: 'In Progress' },
+          { id: 'TKT-303', client: 'Jomar Fernandez', subject: 'Time deposit renewal inquiry', category: 'Account Inquiry', priority: 'Medium', status: 'Open' },
+          { id: 'TKT-304', client: 'Liza Ramos', subject: 'Commendation for fast teller service', category: 'Service Feedback', priority: 'Low', status: 'Resolved' }
+        ],
+        finances: [
+          { date: '2026-12-17', desc: 'Branch Loan Interest Income', category: 'Interest Income', type: 'Income', amount: 1850000 },
+          { date: '2026-12-17', desc: 'FX Trading Gains (USD/PHP)', category: 'FX Gains', type: 'Income', amount: 342000 },
+          { date: '2026-12-16', desc: 'Loan Origination & Processing Fees', category: 'Commissions', type: 'Income', amount: 215000 },
+          { date: '2026-12-15', desc: 'Staff Salaries & Benefits', category: 'HR Payroll', type: 'Expense', amount: 319000 },
+          { date: '2026-12-14', desc: 'CIT Armored Car & Security Services', category: 'Security', type: 'Expense', amount: 68500 },
+          { date: '2026-12-12', desc: 'Branch Utilities & Fiber Connectivity', category: 'Utilities', type: 'Expense', amount: 54000 },
+          { date: '2026-12-10', desc: 'IT & ATM Maintenance Contract', category: 'IT Maintenance', type: 'Expense', amount: 42000 }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentUser = null;
+    let currentHrmsTab = 'directory';
+    let txChart = null;
+    let revExpChart = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : getDefaultData();
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    function resetDemoData() {
+      state = getDefaultData();
+      saveState();
+      renderAll();
+      showToast('Demo data has been reset to defaults.', 'info');
+    }
+
+    function formatPHP(val) {
+      return '₱' + Number(val || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatPHPShort(val) {
+      if (Math.abs(val) >= 1_000_000) return '₱' + (val / 1_000_000).toFixed(2) + 'M';
+      if (Math.abs(val) >= 1_000) return '₱' + (val / 1_000).toFixed(1) + 'K';
+      return formatPHP(val);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-[#002D72] text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-red-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto fade-in`;
+      el.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 cursor-pointer">&times;</button>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    // ==================== AUTH ====================
+    function fillDemoLogin(u, p) {
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const p = document.getElementById('loginPassword').value;
+      const err = document.getElementById('loginError');
+
+      if (DEMO_USERS[u] && DEMO_USERS[u].pass === p) {
+        currentUser = { username: u, ...DEMO_USERS[u] };
+        err.classList.add('hidden');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('userAvatar').textContent = currentUser.initials;
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userRole').textContent = currentUser.role;
+        document.getElementById('dashWelcomeName').textContent = currentUser.name;
+        renderAll();
+        showToast(`Welcome, ${currentUser.name} (${currentUser.role})`, 'success');
+      } else {
+        err.classList.remove('hidden');
+      }
+    });
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      showToast('You have been logged out securely.', 'info');
+    }
+
+    // ==================== CLOCK ====================
+    function updateClock() {
+      const now = new Date();
+      const optsTime = { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+      const optsDate = { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+      const tEl = document.getElementById('liveClock');
+      const dEl = document.getElementById('liveDate');
+      if (tEl) tEl.textContent = now.toLocaleTimeString('en-PH', optsTime);
+      if (dEl) dEl.textContent = now.toLocaleDateString('en-PH', optsDate) + ' (PST)';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ==================== NAVIGATION ====================
+    const TAB_TITLES = {
+      dashboard: 'Executive Dashboard',
+      inventory: '1. Inventory Management System',
+      pos: '2. POS / Teller Transaction System',
+      supply: '3. Supply Chain Management System',
+      hrms: '4. Human Resource Management System',
+      quality: '5. Quality & BSP Compliance',
+      crm: '6. Customer Relationship Management',
+      financial: '7. Financial Management System'
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const active = document.getElementById('tab-' + tab);
+      if (active) active.classList.remove('hidden');
+
+      document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'Dashboard';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold bg-[#005FAA] text-white shadow-sm transition cursor-pointer';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-blue-100 hover:bg-white/10 transition cursor-pointer';
+        }
+      });
+
+      toggleSidebar(false);
+      if (tab === 'dashboard') {
+        renderDashboard();
+      }
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ==================== DASHBOARD ====================
+    function getComplianceScore() {
+      const total = state.qualityChecklist.length;
+      if (!total) return 100;
+      const done = state.qualityChecklist.filter(i => i.done).length;
+      return Math.round((done / total) * 1000) / 10;
+    }
+
+    function renderDashboard() {
+      const totalTx = state.transactions.reduce((sum, t) => sum + Number(t.amount), 0);
+      const vaultCash = state.inventory.filter(i => i.sku === 'MB-CSH-1K').reduce((s, i) => s + i.qty * 100000, 0);
+      const onDuty = state.employees.filter(e => e.status === 'Clocked In').length;
+      const openTickets = state.tickets.filter(t => t.status !== 'Resolved').length;
+      const compScore = getComplianceScore();
+      const totalInc = state.finances.filter(f => f.type === 'Income').reduce((s, f) => s + f.amount, 0);
+      const totalExp = state.finances.filter(f => f.type === 'Expense').reduce((s, f) => s + f.amount, 0);
+      const netRev = totalInc - totalExp;
+
+      const kpis = [
+        { label: 'Daily Transactions', val: formatPHPShort(totalTx), sub: `${state.transactions.length} processed`, accent: 'border-t-blue-600' },
+        { label: 'Vault Cash Balance', val: formatPHPShort(vaultCash), sub: 'PHP reserve', accent: 'border-t-[#002D72]' },
+        { label: 'Active Staff On-Duty', val: `${onDuty} / ${state.employees.length}`, sub: 'Clocked in today', accent: 'border-t-emerald-500' },
+        { label: 'Open CRM Tickets', val: openTickets, sub: 'Awaiting resolution', accent: 'border-t-amber-500' },
+        { label: 'BSP Compliance', val: `${compScore}%`, sub: 'Audit ready', accent: 'border-t-teal-500' },
+        { label: 'Monthly Net Revenue', val: formatPHPShort(netRev), sub: 'Live P&L synced', accent: 'border-t-indigo-600' }
+      ];
+
+      document.getElementById('dashboardKpis').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 border-t-4 ${k.accent} shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${k.label}</div>
+          <div class="text-xl font-extrabold text-[#002D72] mt-1">${k.val}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${k.sub}</div>
+        </div>
+      `).join('');
+
+      renderCharts(totalInc, totalExp);
+    }
+
+    function renderCharts(totalInc, totalExp) {
+      if (typeof Chart === 'undefined') return;
+
+      const ctx1 = document.getElementById('txVolumeChart');
+      if (txChart) txChart.destroy();
+      txChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Volume (₱M)',
+            data: [12.4, 15.8, 14.2, 18.6, 21.3, 9.5, 4.8],
+            backgroundColor: '#005FAA',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, grid: { color: '#F1F5F9' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      const ctx2 = document.getElementById('revExpChart');
+      if (revExpChart) revExpChart.destroy();
+      revExpChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Total Revenue', 'Operating Expenses'],
+          datasets: [{
+            data: [totalInc, totalExp],
+            backgroundColor: ['#002D72', '#F59E0B'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    // ==================== 1. INVENTORY ====================
+    function getInvStatus(qty, reorder) {
+      if (qty <= Math.floor(reorder * 0.5)) return { text: 'Critical', cls: 'bg-red-100 text-red-700' };
+      if (qty <= reorder) return { text: 'Low Stock', cls: 'bg-amber-100 text-amber-800' };
+      return { text: 'In Stock', cls: 'bg-emerald-100 text-emerald-700' };
+    }
+
+    function renderInventory() {
+      const q = (document.getElementById('invSearch')?.value || '').toLowerCase();
+      const cat = document.getElementById('invCategoryFilter')?.value || 'All';
+      const st = document.getElementById('invStatusFilter')?.value || 'All';
+
+      const rows = state.inventory.filter(item => {
+        const s = getInvStatus(item.qty, item.reorder).text;
+        return (item.name.toLowerCase().includes(q) || item.sku.toLowerCase().includes(q)) &&
+               (cat === 'All' || item.category === cat) &&
+               (st === 'All' || s === st);
+      });
+
+      document.getElementById('inventoryTableBody').innerHTML = rows.map(item => {
+        const status = getInvStatus(item.qty, item.reorder);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono text-xs text-slate-600">${item.sku}</td>
+            <td class="px-4 py-3 font-semibold text-slate-800">${item.name}</td>
+            <td class="px-4 py-3 text-xs text-slate-500">${item.category}</td>
+            <td class="px-4 py-3 text-right font-bold tabular-nums">${item.qty}</td>
+            <td class="px-4 py-3 text-right text-xs text-slate-500 tabular-nums">${item.reorder}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${status.cls}">${status.text}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="adjustStock(${item.id}, 10)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer">+ Restock</button>
+              <button onclick="adjustStock(${item.id}, -5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">- Issue</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-slate-400">No inventory items match your filter.</td></tr>`;
+    }
+
+    function adjustStock(id, delta) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      saveState();
+      renderInventory();
+      renderDashboard();
+      showToast(`${item.sku} updated to ${item.qty} units.`, 'info');
+    }
+
+    document.getElementById('formAddInventory').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.inventory.unshift({
+        id: Date.now(),
+        sku: document.getElementById('invNewSku').value.trim().toUpperCase(),
+        name: document.getElementById('invNewName').value.trim(),
+        category: document.getElementById('invNewCategory').value,
+        qty: parseInt(document.getElementById('invNewQty').value, 10) || 0,
+        reorder: parseInt(document.getElementById('invNewReorder').value, 10) || 10
+      });
+      saveState();
+      renderInventory();
+      closeModal('modalAddInventory');
+      this.reset();
+      showToast('New inventory item added successfully.', 'success');
+    });
+
+    // ==================== 2. POS / TELLER ====================
+    function updatePosFee() {
+      const type = document.getElementById('posType').value;
+      const amt = parseFloat(document.getElementById('posAmount').value) || 0;
+      const fee = FEE_MAP[type] || 0;
+      document.getElementById('posFeeDisplay').value = formatPHP(fee);
+      document.getElementById('posTotalDisplay').textContent = formatPHP(amt + fee);
+    }
+
+    function renderPos() {
+      document.getElementById('posTxCount').textContent = `${state.transactions.length} txns`;
+      document.getElementById('posLedgerBody').innerHTML = state.transactions.map((t, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs text-[#002D72] font-semibold">${t.orNo}<div class="text-[10px] text-slate-400 font-sans font-normal">${t.time}</div></td>
+          <td class="px-4 py-3"><div class="font-semibold text-slate-800 text-xs">${t.client}</div><div class="text-[11px] text-slate-500">${t.type}</div></td>
+          <td class="px-4 py-3 text-right font-semibold tabular-nums text-xs">${formatPHP(t.amount)}</td>
+          <td class="px-4 py-3 text-right text-xs text-emerald-700 font-medium">${formatPHP(t.fee)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="viewReceipt(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#005FAA] text-xs font-semibold cursor-pointer">Receipt</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('posForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const type = document.getElementById('posType').value;
+      const accountNo = document.getElementById('posAccountNo').value.trim();
+      const client = document.getElementById('posClientName').value.trim();
+      const amount = parseFloat(document.getElementById('posAmount').value) || 0;
+      const fee = FEE_MAP[type] || 0;
+      const orNo = 'OR-2026-' + String(416 + state.transactions.length).padStart(4, '0');
+      const time = new Date().toLocaleTimeString('en-PH', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' });
+
+      const tx = { orNo, type, accountNo, client, amount, fee, time };
+      state.transactions.unshift(tx);
+
+      if (fee > 0) {
+        state.finances.unshift({
+          date: new Date().toISOString().slice(0, 10),
+          desc: `Service Fee: ${type} (${orNo})`,
+          category: 'Service Fees & Commissions',
+          type: 'Income',
+          amount: fee
+        });
+      }
+
+      saveState();
+      renderPos();
+      renderFinancial();
+      renderDashboard();
+      this.reset();
+      updatePosFee();
+      viewReceipt(0);
+      showToast(`Transaction ${orNo} processed successfully!`, 'success');
+    });
+
+    function viewReceipt(idx) {
+      const tx = state.transactions[idx];
+      if (!tx) return;
+      document.getElementById('receiptDetails').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">OR Number:</span><span class="font-mono font-bold">${tx.orNo}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Time:</span><span>${tx.time} (PST)</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Transaction:</span><span class="font-semibold">${tx.type}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Account No.:</span><span class="font-mono">${tx.accountNo}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Client Name:</span><span class="font-semibold">${tx.client}</span></div>
+        <div class="border-t border-slate-200 my-2"></div>
+        <div class="flex justify-between"><span class="text-slate-500">Amount:</span><span class="font-semibold">${formatPHP(tx.amount)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Service Fee:</span><span>${formatPHP(tx.fee)}</span></div>
+        <div class="flex justify-between text-sm font-extrabold text-[#002D72] pt-1"><span>TOTAL:</span><span>${formatPHP(tx.amount + tx.fee)}</span></div>
+      `;
+      openModal('modalReceipt');
+    }
+
+    // ==================== 3. SUPPLY CHAIN ====================
+    const PO_FLOW = ['Pending', 'Approved', 'In Transit', 'Delivered'];
+    const PO_BADGE = {
+      'Pending': 'bg-slate-100 text-slate-700',
+      'Approved': 'bg-blue-100 text-blue-700',
+      'In Transit': 'bg-amber-100 text-amber-800',
+      'Delivered': 'bg-emerald-100 text-emerald-700'
+    };
+
+    function renderSupply() {
+      document.getElementById('supplyTableBody').innerHTML = state.supplyOrders.map((po, idx) => {
+        const nextIdx = PO_FLOW.indexOf(po.status) + 1;
+        const nextBtn = nextIdx < PO_FLOW.length
+          ? `<button onclick="advancePo(${idx})" class="px-2.5 py-1 rounded-lg bg-[#002D72] hover:bg-[#005FAA] text-white text-xs font-semibold cursor-pointer">→ ${PO_FLOW[nextIdx]}</button>`
+          : `<span class="text-xs text-emerald-600 font-semibold">Completed</span>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-[#002D72]">${po.poNo}</td>
+            <td class="px-4 py-3 font-semibold text-slate-800 text-xs">${po.supplier}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${po.item}</td>
+            <td class="px-4 py-3 text-right font-semibold tabular-nums text-xs">${formatPHP(po.cost)}</td>
+            <td class="px-4 py-3 text-xs text-slate-500">${po.eta}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${PO_BADGE[po.status]}">${po.status}</span></td>
+            <td class="px-4 py-3 text-right">${nextBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function advancePo(idx) {
+      const po = state.supplyOrders[idx];
+      const nextIdx = PO_FLOW.indexOf(po.status) + 1;
+      if (nextIdx < PO_FLOW.length) {
+        po.status = PO_FLOW[nextIdx];
+        saveState();
+        renderSupply();
+        showToast(`${po.poNo} moved to ${po.status}.`, 'success');
+      }
+    }
+
+    document.getElementById('formAddPO').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.supplyOrders.unshift({
+        poNo: 'PO-2026-' + (105 + state.supplyOrders.length),
+        supplier: document.getElementById('poSupplier').value.trim(),
+        item: document.getElementById('poItem').value.trim(),
+        cost: parseFloat(document.getElementById('poCost').value) || 0,
+        eta: document.getElementById('poDate').value,
+        status: 'Pending'
+      });
+      saveState();
+      renderSupply();
+      closeModal('modalAddPO');
+      this.reset();
+      showToast('Purchase Order created.', 'success');
+    });
+
+    // ==================== 4. HRMS ====================
+    function switchHrmsTab(tab) {
+      currentHrmsTab = tab;
+      document.querySelectorAll('.hrms-tab').forEach(btn => {
+        if (btn.dataset.hrms === tab) {
+          btn.className = 'hrms-tab px-4 py-2 rounded-xl text-xs font-semibold bg-[#002D72] text-white cursor-pointer';
+        } else {
+          btn.className = 'hrms-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer';
+        }
+      });
+      renderHrms();
+    }
+
+    function renderHrms() {
+      const el = document.getElementById('hrmsContent');
+      if (currentHrmsTab === 'directory') {
+        el.innerHTML = `
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <tr><th class="px-4 py-3">Employee</th><th class="px-4 py-3">Position</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Attendance Toggle</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.employees.map(emp => `
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-3 font-semibold text-slate-800">${emp.name}</td>
+                  <td class="px-4 py-3 text-xs text-slate-500">${emp.role}</td>
+                  <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${emp.status === 'Clocked In' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${emp.status}</span></td>
+                  <td class="px-4 py-3 text-right">
+                    <button onclick="toggleAttendance(${emp.id})" class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#005FAA] text-xs font-semibold cursor-pointer">${emp.status === 'Clocked In' ? 'Clock Out' : 'Clock In'}</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      } else if (currentHrmsTab === 'shifts') {
+        el.innerHTML = `
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <tr><th class="px-4 py-3">Employee</th><th class="px-4 py-3">Role</th><th class="px-4 py-3">Assigned Shift</th><th class="px-4 py-3">Days</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.employees.map(emp => `
+                <tr><td class="px-4 py-3 font-semibold text-slate-800">${emp.name}</td><td class="px-4 py-3 text-xs text-slate-500">${emp.role}</td><td class="px-4 py-3 text-xs font-medium text-[#002D72]">${emp.shift}</td><td class="px-4 py-3 text-xs text-slate-500">Mon – Fri</td></tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      } else if (currentHrmsTab === 'payroll') {
+        el.innerHTML = `
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <tr><th class="px-4 py-3">Employee</th><th class="px-4 py-3 text-right">Gross Pay</th><th class="px-4 py-3 text-right">SSS/PhilHealth/Tax (12%)</th><th class="px-4 py-3 text-right">Net Pay</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.employees.map(emp => {
+                const ded = emp.salary * 0.12;
+                const net = emp.salary - ded;
+                return `<tr><td class="px-4 py-3 font-semibold text-slate-800">${emp.name}</td><td class="px-4 py-3 text-right text-xs tabular-nums">${formatPHP(emp.salary)}</td><td class="px-4 py-3 text-right text-xs text-red-600 tabular-nums">-${formatPHP(ded)}</td><td class="px-4 py-3 text-right text-xs font-bold text-emerald-700 tabular-nums">${formatPHP(net)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        el.innerHTML = `
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <tr><th class="px-4 py-3">Employee</th><th class="px-4 py-3">Position</th><th class="px-4 py-3">Mandatory Training Status</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.employees.map(emp => `
+                <tr><td class="px-4 py-3 font-semibold text-slate-800">${emp.name}</td><td class="px-4 py-3 text-xs text-slate-500">${emp.role}</td><td class="px-4 py-3 text-xs font-semibold ${emp.training.includes('Pending') ? 'text-amber-600' : 'text-emerald-700'}">${emp.training}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      }
+    }
+
+    function toggleAttendance(id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      emp.status = emp.status === 'Clocked In' ? 'Clocked Out' : 'Clocked In';
+      saveState();
+      renderHrms();
+      renderDashboard();
+      showToast(`${emp.name} is now ${emp.status}.`, 'info');
+    }
+
+    document.getElementById('formAddEmployee').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.employees.push({
+        id: Date.now(),
+        name: document.getElementById('empName').value.trim(),
+        role: document.getElementById('empRole').value.trim(),
+        shift: document.getElementById('empShift').value,
+        status: 'Clocked In',
+        salary: parseFloat(document.getElementById('empSalary').value) || 30000,
+        training: 'BSP AMLA 2026 • Pending'
+      });
+      saveState();
+      renderHrms();
+      renderDashboard();
+      closeModal('modalAddEmployee');
+      this.reset();
+      showToast('Employee added to branch directory.', 'success');
+    });
+
+    // ==================== 5. QUALITY ====================
+    function renderQuality() {
+      const score = getComplianceScore();
+      document.getElementById('complianceScoreText').textContent = score + '%';
+      const bar = document.getElementById('complianceScoreBar');
+      bar.style.width = score + '%';
+      bar.className = `h-full rounded-full transition-all duration-300 ${score >= 80 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-red-500'}`;
+
+      document.getElementById('qualityChecklist').innerHTML = state.qualityChecklist.map(item => `
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleQualityItem(${item.id})" class="mt-0.5 w-4 h-4 accent-[#002D72] cursor-pointer" />
+          <span class="text-xs sm:text-sm ${item.done ? 'text-slate-800 font-medium' : 'text-slate-500'}">${item.label}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('auditLogBody').innerHTML = state.audits.map(a => `
+        <tr>
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${a.date}</td>
+          <td class="px-4 py-3"><div class="text-xs font-semibold text-slate-800">${a.area}</div><div class="text-[11px] text-slate-400">By: ${a.inspector}</div></td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${a.result === 'Passed' ? 'bg-emerald-100 text-emerald-700' : a.result === 'Failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}">${a.result}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleQualityItem(id) {
+      const item = state.qualityChecklist.find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderQuality();
+        renderDashboard();
+      }
+    }
+
+    document.getElementById('formAddAudit').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.audits.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        area: document.getElementById('auditArea').value.trim(),
+        inspector: document.getElementById('auditInspector').value.trim(),
+        result: document.getElementById('auditResult').value
+      });
+      saveState();
+      renderQuality();
+      closeModal('modalAddAudit');
+      this.reset();
+      showToast('Quality inspection logged.', 'success');
+    });
+
+    // ==================== 6. CRM ====================
+    const PRIO_BADGE = {
+      High: 'bg-red-100 text-red-700',
+      Medium: 'bg-amber-100 text-amber-800',
+      Low: 'bg-slate-100 text-slate-600'
+    };
+    const STAT_BADGE = {
+      Open: 'bg-blue-100 text-blue-700',
+      'In Progress': 'bg-amber-100 text-amber-800',
+      Resolved: 'bg-emerald-100 text-emerald-700'
+    };
+
+    function renderCrm() {
+      const q = (document.getElementById('crmSearch')?.value || '').toLowerCase();
+      const st = document.getElementById('crmStatusFilter')?.value || 'All';
+      const rows = state.tickets.filter(t =>
+        (t.id.toLowerCase().includes(q) || t.client.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q)) &&
+        (st === 'All' || t.status === st)
+      );
+
+      document.getElementById('crmTableBody').innerHTML = rows.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs font-semibold text-[#002D72]">${t.id}</td>
+          <td class="px-4 py-3"><div class="text-xs font-semibold text-slate-800">${t.client}</div><div class="text-[11px] text-slate-500">${t.subject}</div></td>
+          <td class="px-4 py-3 text-xs text-slate-500">${t.category}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${PRIO_BADGE[t.priority]}">${t.priority}</span></td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${STAT_BADGE[t.status]}">${t.status}</span></td>
+          <td class="px-4 py-3 text-right">
+            ${t.status !== 'Resolved'
+              ? `<button onclick="resolveTicket('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer">Mark Resolved</button>`
+              : `<span class="text-xs text-slate-400">Closed</span>`}
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-400">No CRM tickets found.</td></tr>`;
+    }
+
+    function resolveTicket(id) {
+      const t = state.tickets.find(x => x.id === id);
+      if (t) {
+        t.status = 'Resolved';
+        saveState();
+        renderCrm();
+        renderDashboard();
+        showToast(`Ticket ${id} marked as Resolved.`, 'success');
+      }
+    }
+
+    document.getElementById('formAddTicket').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.tickets.unshift({
+        id: 'TKT-' + (305 + state.tickets.length),
+        client: document.getElementById('crmClient').value.trim(),
+        subject: document.getElementById('crmSubject').value.trim(),
+        category: document.getElementById('crmCategory').value,
+        priority: document.getElementById('crmPriority').value,
+        status: 'Open'
+      });
+      saveState();
+      renderCrm();
+      renderDashboard();
+      closeModal('modalAddTicket');
+      this.reset();
+      showToast('CRM ticket created.', 'success');
+    });
+
+    // ==================== 7. FINANCIAL ====================
+    function renderFinancial() {
+      const totalInc = state.finances.filter(f => f.type === 'Income').reduce((s, f) => s + f.amount, 0);
+      const totalExp = state.finances.filter(f => f.type === 'Expense').reduce((s, f) => s + f.amount, 0);
+      const net = totalInc - totalExp;
+
+      document.getElementById('financialKpis').innerHTML = `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-emerald-500 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Total Revenue</div>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1">${formatPHP(totalInc)}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-amber-500 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Operating Expenses</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-1">${formatPHP(totalExp)}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 border-l-4 border-l-[#002D72] shadow-sm">
+          <div class="text-xs font-semibold uppercase text-slate-500">Net Branch Profit</div>
+          <div class="text-2xl font-extrabold text-[#002D72] mt-1">${formatPHP(net)}</div>
+        </div>
+      `;
+
+      const typeFilter = document.getElementById('finTypeFilter')?.value || 'All';
+      const rows = state.finances.filter(f => typeFilter === 'All' || f.type === typeFilter);
+
+      document.getElementById('financeTableBody').innerHTML = rows.map(f => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${f.date}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800 text-xs">${f.desc}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${f.category}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${f.type === 'Income' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${f.type}</span></td>
+          <td class="px-4 py-3 text-right font-bold tabular-nums text-xs ${f.type === 'Income' ? 'text-emerald-700' : 'text-red-600'}">${f.type === 'Income' ? '+' : '-'}${formatPHP(f.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('formAddFinance').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.finances.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        type: document.getElementById('finType').value,
+        desc: document.getElementById('finDesc').value.trim(),
+        category: document.getElementById('finCategory').value.trim(),
+        amount: parseFloat(document.getElementById('finAmount').value) || 0
+      });
+      saveState();
+      renderFinancial();
+      renderDashboard();
+      closeModal('modalAddFinance');
+      this.reset();
+      showToast('Financial entry recorded.', 'success');
+    });
+
+    // ==================== INIT ====================
+    function renderAll() {
+      renderDashboard();
+      renderInventory();
+      renderPos();
+      renderSupply();
+      renderHrms();
+      renderQuality();
+      renderCrm();
+      renderFinancial();
+    }
+
+    // Default active tab styling
+    switchTab('dashboard');
+  </script>
+</body>
+</html>
